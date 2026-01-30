@@ -1,12 +1,81 @@
-WEBSITE GUIDE: https://docs.vultr.com/how-to-install-moodle-on-rocky-linux-5850
+WEBSITE GUIDE: https://idroot.us/install-moodle-rocky-linux-9/
+
+#PHP
+
+sudo dnf install epel-release -y
+sudo dnf install https://rpms.remirepo.net/enterprise/remi-release-8.rpm -y
+
+sudo dnf module reset php -y
+
+sudo dnf module enable php:remi-8.2 -y
+
+dnf install php php-cli php-fpm php-gd php-curl php-zip php-mbstring php-opcache php-intl php-mysqlnd
+
+php -v
 
 
-#ZGASI SELINUX
-sudo setenforce 0!!!
+
+#SQL KOMANDA PO SETIRANJE NA PASSWORD
+mysql -u root -p
 
 
-wget https://download.moodle.org/download.php/direct/stable500/moodle-latest-500.tgz
 
-tar -xvf moodle-latest-500.tgz
+
+#GIT
+
+dnf install wget -y
+
+wget https://download.moodle.org/download.php/direct/stable501/moodle-latest-501.tgz
+
+tar -xvf moodle-latest-501.tgz
+
+mv moodle /var/www/html/
+
+mkdir /var/moodledata
+chmod 770 /var/moodledata
+chown apache:apache /var/moodledata
+
+
+#KONFIGURACIJA NA MOODLE
+
+
+$CFG->wwwroot = 'http://<IP NA MASINATA>:8088';
+$CFG->dataroot = '/var/moodledata';
+
+
+#VIRTUAL HOST 
+
+
+<VirtualHost *:8088>
+    ServerName <IP ADRESA NA HOST>
+    DocumentRoot /var/www/html/moodle
+
+    <Directory /var/www/html/moodle>
+        Options Indexes FollowSymLinks
+        AllowOverride All
+        Require all granted
+        RewriteEngine on
+        RewriteBase /
+        RewriteCond %{REQUEST_FILENAME} !-f
+        RewriteCond %{REQUEST_FILENAME} !-d
+        RewriteRule ^(.*)$ index.php?q=$1 [L,QSA]
+    </Directory>
+
+    ErrorLog /var/log/httpd/moodle-error.log
+    CustomLog /var/log/httpd/moodle-access.log combined
+</VirtualHost>
+
+
+#FIREWALL
+sudo firewall-cmd --add-port=8088/tcp --permanent
+sudo firewall-cmd --reload
+
+#DODAJ APACHE DA SLUSA NA 8088
+sudo nano /etc/httpd/conf/httpd.conf
+
+Listen 8088
+
+sudo systemctl restart httpd
+
 
 

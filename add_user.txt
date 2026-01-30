@@ -1,6 +1,8 @@
 
 #ZGASI SELINUX
-sudo setenforce 0!!!
+nano /etc/selinux/config
+
+SELINUX=permissive
 
 
 # new user, new group, set host name

@@ -1,0 +1,41 @@
+dnf install vsftpd -y
+
+#sozdavanje na direktorium ako ne postoi
+mkdir -p /home/student/ftp
+
+#postavuvanje prava za citanje i pisuvanje
+sudo chown student:student /home/student/ftp
+sudo chmod 755 /home/student/ftp
+
+#kreiranje korisnik editor
+sudo adduser editor --home /home/student/ftp --shell /sbin/nologin
+sudo passwd editor
+
+#ovozmozuvanje ftp za korisnikot
+bash -c 'echo editor >> /etc/vsftpd/user_list'
+
+#otvaranje na konf
+sudo nano /etc/vsftpd/vsftpd.conf
+
+#Izmeni slednoto:
+ako nema, dodadi
+
+anonymous_enable=NO
+local_enable=YES
+write_enable=YES
+chroot_local_user=YES
+allow_writeable_chroot=YES
+
+
+#enable i restart
+sudo systemctl enable vsftpd
+sudo systemctl start vsftpd
+sudo systemctl status vsftpd
+
+
+#testiranje
+ftp 127.0.0.1
+# Логирај се со editor / лозинка
+
+
+

@@ -1,0 +1,95 @@
+5.1 Install NFS Client Software
+
+
+# Install NFS utilities
+dnf install -y nfs-utils nfs4-acl-tools
+
+# Enable RPC service (required for NFS)
+systemctl enable --now rpcbind
+
+# Start NFS client service
+systemctl start nfs-client
+systemctl enable nfs-client
+
+
+5.2 Create Mount Point Directories
+
+
+# Create mount point for kolokvium (exam) files
+mkdir -p /nfs/jan2024
+
+# Create mount point for test files
+mkdir -p /nfs/proba2024
+
+# Set appropriate permissions
+chmod 755 /nfs
+chmod 755 /nfs/jan2024
+chmod 755 /nfs/proba2024
+
+
+5.3 Verify NFS Server Exports
+
+
+# List available NFS shares from the server
+showmount -e 10.10.16.200
+
+# Output should show:
+# /mnt/kolokvium_2024
+# /mnt/proba
+
+
+5.4 Mount NFS Shares (Temporary)
+Before adding to fstab, test the mounts to ensure they work:
+
+
+# Mount kolokvium directory
+mount -t nfs 10.10.16.200:/mnt/kolokvium_2024 /nfs/jan2024
+
+# Mount proba directory
+mount -t nfs 10.10.16.200:/mnt/proba /nfs/proba2024
+
+# Verify mounts are active
+df -h
+mount | grep nfs
+
+
+5.5 Configure Permanent Mounts in /etc/fstab
+To make these mounts persistent after reboot, add them to /etc/fstab:
+
+
+# Backup fstab first
+cp /etc/fstab /etc/fstab.backup
+
+# Edit fstab
+nano /etc/fstab
+
+# Add these lines at the end of the file:
+10.10.16.200:/mnt/kolokvium_2024 /nfs/jan2024 nfs defaults,nofail 0 0
+10.10.16.200:/mnt/proba /nfs/proba2024 nfs defaults,nofail 0 0
+
+#fstab format explained:
+
+--10.10.16.200:/mnt/kolokvium_2024 - Remote NFS path
+
+--/nfs/jan2024 - Local mount point
+
+--nfs - Filesystem type
+
+--defaults,nofail - Options (nofail prevents boot issues if server is down)
+
+--0 0 - Dump and fsck options
+
+
+5.6 Create Student Directory
+
+
+# Create your student directory in the mounted NFS share
+mkdir -p /nfs/jan2024/232045
+
+# Create a file with your choice of name
+touch /nfs/jan2024/232045/submission.txt
+echo "232012" > /nfs/jan2024/232045/submission.txt
+
+# Verify
+ls -la /nfs/jan2024/232045/
+cat /nfs/jan2024/232045/submission.txt

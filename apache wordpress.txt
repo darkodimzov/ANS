@@ -1,0 +1,11 @@
+website: https://www.tecmint.com/install-wordpress-on-rocky-linux/
+
+
+#kako cekor 2
+dnf install mariadb-server Mariadb
+
+sudo systemctl restart mariadb
+sudo systemctl status mariadb
+sudo systemctl enable MariaDB
+
+mysql_secure_installation

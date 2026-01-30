@@ -1,0 +1,73 @@
+systemctl status firewalld
+
+systemctl start firewalld
+systemctl enable firewalld
+
+
+#PROVERKA NA TEKOVNI PRAVILA
+
+sudo firewall-cmd --list-all
+sudo iptables -L -n -v
+
+
+#DOZVOLUVANJE NA SSH
+
+
+sudo firewall-cmd --permanent --add-service=ssh
+sudo firewall-cmd --reload
+
+sudo iptables -A INPUT -p tcp --dport 22 -m state --state NEW,ESTABLISHED -j ACCEPT
+sudo iptables -A OUTPUT -p tcp --sport 22 -m state --state ESTABLISHED -j ACCEPT
+
+
+#DOZVOLUVANJE NA DNS
+
+
+sudo firewall-cmd --permanent --add-service=dns
+sudo firewall-cmd --reload
+
+sudo iptables -A INPUT -p tcp --dport 53 -j ACCEPT
+sudo iptables -A INPUT -p udp --dport 53 -j ACCEPT
+sudo iptables -A OUTPUT -p tcp --sport 53 -j ACCEPT
+sudo iptables -A OUTPUT -p udp --sport 53 -j ACCEPT
+
+
+#DOZVOLUVANJE NA HTTP/HTTPS
+
+
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --permanent --add-service=https
+sudo firewall-cmd --reload
+
+sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+sudo iptables -A OUTPUT -p tcp --sport 80 -j ACCEPT
+sudo iptables -A OUTPUT -p tcp --sport 443 -j ACCEPT
+
+
+#DOZVOLUVANJE NA FTP
+
+
+sudo firewall-cmd --permanent --add-service=ftp
+sudo firewall-cmd --reload
+
+sudo iptables -A INPUT -p tcp --dport 21 -j ACCEPT
+sudo iptables -A OUTPUT -p tcp --sport 21 -j ACCEPT
+
+
+#DOZVOLUVANJE NA SPECIFICNA PORTA (PRIMER 8080 ZA MOODLE)
+
+sudo firewall-cmd --permanent --add-port=8080/tcp
+sudo firewall-cmd --reload
+
+sudo iptables -A INPUT -p tcp --dport 8080 -j ACCEPT
+sudo iptables -A OUTPUT -p tcp --sport 8080 -j ACCEPT
+
+
+#BLOKIRANJE NA SE OSTANATO KAJ IPTABLES
+
+
+sudo iptables -P INPUT DROP
+sudo iptables -P FORWARD DROP
+sudo iptables -P OUTPUT ACCEPT
+
