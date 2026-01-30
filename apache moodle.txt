@@ -1,0 +1,12 @@
+WEBSITE GUIDE: https://docs.vultr.com/how-to-install-moodle-on-rocky-linux-5850
+
+
+#ZGASI SELINUX
+sudo setenforce 0!!!
+
+
+wget https://download.moodle.org/download.php/direct/stable500/moodle-latest-500.tgz
+
+tar -xvf moodle-latest-500.tgz
+
+

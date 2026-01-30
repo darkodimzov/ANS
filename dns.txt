@@ -1,0 +1,107 @@
+#prevzemanje dns servis
+sudo dnf install bind bind-utils -y
+
+#postavuvanje na DNS kako primaren
+nmcli con show
+
+izlezot kje pokaze connection_name
+
+nmcli con mod "<connection_name>" ipv4.dns "127.0.0.1"
+nmcli con up "<connection_name>"
+
+#proverka za prethodnoto
+cat /etc/resolv.conf
+
+prvo treba da bide nameserver 127.0.0.1
+
+#konf na bind
+nano /etc/named.conf
+
+#vo delot options{} da se vmetne
+
+
+
+listen-on port 53 { any; };
+listen-on-v6 { any; };
+
+allow-query     { localhost; 10.10.0.0/16; };
+recursion yes;
+
+forwarders {
+    1.0.0.1;
+    1.1.1.1;
+};
+forward only;
+
+
+
+#vo dnoto na fajlot da se vnese (master zona)
+
+zone "232012.io.mk" IN {
+    type master;
+    file "232012.io.mk.zone";
+};
+
+#sozdavanje na zone file:
+nano /var/named/232012.io.mk.zone
+
+
+
+$TTL 86400
+@   IN  SOA ns1.232012.io.mk. admin.232012.io.mk. (
+        2026013001
+        3600
+        1800
+        604800
+        86400 )
+
+    IN  NS  ns1.232012.io.mk.
+    IN  NS  ns.ans.mk.
+
+ns1     IN  A   <IP dobieno so ip a>
+www     IN  A   <IP dobieno so ip a>
+ftp2    IN  A   <IP dobieno so ip a>
+dns     IN  A   10.10.16.200
+
+web     IN  CNAME www.232012.io.mk.
+
+
+
+
+#dodavanje adekvatni permisii
+
+chown root:named /var/named/232012.io.mk.zone
+chmod 640 /var/named/232012.io.mk.zone
+restorecon -Rv /var/named
+
+#da ne smeta firewall
+firewall-cmd --permanent --add-service=dns
+firewall-cmd --reload
+
+#za  proverka
+firewall-cmd --list-all
+#treba da ima services: dns
+
+#startuvanje na DNS
+systemctl enable named
+systemctl start named
+systemctl status named
+
+#proverka dali raboti kako named, a ne root:
+ps -C named -o user,group,cmd
+
+#testiranje
+dig @127.0.0.1 www.232012.io.mk
+dig @127.0.0.1 web.232012.io.mk
+dig @127.0.0.1 google.com
+
+#proverka na sintaksa i konf:
+named-checkconf
+named-checkzone 232012.io.mk /var/named/232012.io.mk.zone
+
+
+
+
+
+
+
